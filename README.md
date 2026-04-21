@@ -128,4 +128,8 @@ MIT (see LICENSE).
 
 ## Acknowledgements
 
+The "palace" memory metaphor and the general idea of a Claude Code plugin that primes session context come from **[MemPalace](https://github.com/milla-jovovich/mempalace)** by Milla Jovovich and Ben Sigman — a much more ambitious AI-memory framework (ChromaDB-backed verbatim storage, 29 MCP tools, semantic-search over conversation history, LongMemEval-benchmarked). If you want full cross-session conversational recall, use MemPalace.
+
+palace-subconscious is a **minimalist complementary take** for a narrower problem: persist *thread-of-thought* (the shifting "what are we doing right now" + hard-won lessons), in two plain-markdown files your whole team can read and commit, with no database, no embeddings, no MCP server. The two tools solve different parts of the same itch and can coexist — MemPalace remembers everything ever said, palace-subconscious remembers what we decided and what we learned the hard way.
+
 Originally extracted from a multi-service AI project where keeping a week's worth of Claude Code sessions coherent across context-window rolls became a daily pain point. The "state + lessons" split emerged organically: working memory wants to decay, durable lessons want to stay.
