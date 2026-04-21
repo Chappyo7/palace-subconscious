@@ -1,0 +1,19 @@
+{
+  "name": "palace-subconscious",
+  "version": "0.1.0",
+  "description": "A file-based 'subconscious' for Claude Code — persists project thread-of-thought across sessions via state/current.md + lessons/, auto-primed at session start and drift-diffed between turns.",
+  "license": "MIT",
+  "author": {
+    "name": "Shane Pilon",
+    "url": "https://github.com/spectre-gaming"
+  },
+  "homepage": "https://github.com/spectre-gaming/palace-subconscious",
+  "repository": "https://github.com/spectre-gaming/palace-subconscious",
+  "keywords": [
+    "memory",
+    "context",
+    "hooks",
+    "session-persistence",
+    "thread-of-thought"
+  ]
+}
