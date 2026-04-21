@@ -1,6 +1,6 @@
 # Current Thread of Thought
 
-_Last updated: {{DATE}} by Claude Code (palace-init)._ _Update whenever "what we are doing now" materially shifts._
+_Last updated: {{DATE}} by Claude Code (thread-init)._ _Update whenever "what we are doing now" materially shifts._
 
 ## ☀️ Session start: READ FIRST
 

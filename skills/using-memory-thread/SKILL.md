@@ -1,17 +1,17 @@
 ---
-name: using-palace-subconscious
-description: Use when the palace-subconscious plugin is installed and a <palace-context> block appeared at session start, OR when the project has a .palace-context/ directory. Teaches when to update state/current.md vs write a lesson file, what each should contain, and how to phrase entries so future sessions can pick up cold.
+name: using-memory-thread
+description: Use when the memory-thread plugin is installed and a <memory-thread> block appeared at session start, OR when the project has a .memory-thread/ directory. Teaches when to update state/current.md vs write a lesson file, how to respond to Stop / PreCompact nudges, and how to phrase entries so future sessions pick up cold.
 ---
 
-# Using palace-subconscious — state vs lessons discipline
+# Using memory-thread — state vs lessons discipline
 
-A palace-subconscious is installed when you see `<palace-context>...</palace-context>` at session start OR a `.palace-context/` directory at the project root. Once you see either signal, you are responsible for maintaining it. This skill tells you how.
+memory-thread is installed when you see `<memory-thread>...</memory-thread>` at session start, OR a `.memory-thread/` directory at the project root. Once you see either signal, you are responsible for maintaining it. This skill tells you how.
 
 ## The two surfaces
 
-### `state/current.md` — Thread of thought (the WORKING memory)
+### `state/current.md` — Thread of thought (WORKING memory)
 
-- **What it is:** A single file describing what is happening in the project right now. Read at session start; diffed against its prior version on every user turn and injected as `<palace-drift>`.
+- **What it is:** A single file describing what is happening in the project right now. Read at session start; diffed against its prior version on every user turn and injected as `<memory-thread-drift>`.
 - **When to update:** Every time "what we are doing now" materially shifts. Examples:
   - Finished a feature → update "Where we are" and commit list
   - Started a new thread → update "Pending / open loops"
@@ -20,7 +20,7 @@ A palace-subconscious is installed when you see `<palace-context>...</palace-con
 - **When NOT to update:** Don't rewrite it for small tool calls, successful tests, or routine code changes. State is for *direction and context*, not activity logs. If nothing material has shifted, leave it alone.
 - **Tone:** Second person ("we are / you are"), present tense, concrete file paths and commit SHAs when relevant. Write like you are briefing your future self who forgot the last 2 hours.
 
-### `lessons/YYYY-MM-DD-topic.md` — Crystallized memory (the LONG-term memory)
+### `lessons/YYYY-MM-DD-topic.md` — Crystallized memory (LONG-term memory)
 
 - **What it is:** One file per postmortem. A lesson is written when something surprising, painful, or hard-won happened and you do not want to re-discover it three weeks from now.
 - **When to write a lesson:** Triggered by:
@@ -28,7 +28,7 @@ A palace-subconscious is installed when you see `<palace-context>...</palace-con
   - A deploy broke because of an environmental quirk (missing env var, wrong port binding, silent failure)
   - You discovered a pattern in the codebase that is easy to get wrong (auth middleware gotcha, a library's footgun, a rate-limit surprise)
   - The user gave feedback that corrects a whole class of future behavior (not one-off style preferences — those go in CLAUDE.md)
-- **When NOT to write a lesson:** Don't write one for every fix. If the code change itself captures the answer (a renamed variable, a new type), the commit message and git blame are enough. Lessons are for the *reasoning and context*, not the diff.
+- **How to write one:** Ask the user to run `/remember [topic]`, or offer to run it yourself when you spot a lesson-worthy moment. The command walks through the full structure.
 - **Naming:** `YYYY-MM-DD-short-topic.md`. Date first so chronological sort is natural. Topic in kebab-case.
 
 ## What a good state/current.md looks like
@@ -74,36 +74,30 @@ what broke.
 - Drop secrets in here — this file is designed to be committed.
 - Write narrative prose. Structured bullets + short phrases beat paragraphs. Future-you scans it in 20 seconds.
 
-## What a good lesson looks like
+## Hook events you will see
 
-Structure:
+### `<memory-thread>` — at session start
+Full prime: state/current.md + last 5 lessons + a live git snapshot (branch, recent commits, dirty files). **Read this first.** Do not ignore it and ask the user "what were we working on?" — that's in the block.
 
-```markdown
-# <headline that names the class of problem>
+### `<memory-thread-drift>` — between turns when state changes
+Unified diff showing what moved in state/current.md since your last message (including edits the user made directly or you made last turn). Acknowledge material drift in your reply if it affects the current task.
 
-_Date: YYYY-MM-DD · Context: <1-line what triggered this>_
+### `<memory-thread-drift>` — stale warning when state is old
+If no change happened but the file hasn't been touched in a week, you'll see `⚠️ state/current.md is N days old and may be stale.` In that case, **verify against current reality** (git log, recent commits, what's actually running) before relying on the state file, and offer to update it if it's drifted from truth.
 
-## What happened
-Concrete symptom. "X broke. We thought it was Y. It turned out to be Z."
+### `<memory-thread-finalize trigger="stop">` — session about to end
+Nudge to update state/current.md before closing. If meaningful work happened this session, **update it now**: where we are, git state, pending / open loops, new invariants. Skip the update only if nothing material shifted.
 
-## Why it was non-obvious
-Explain what a reasonable-looking-at-the-code person would have assumed,
-and why that assumption was wrong.
-
-## The fix
-Short. The commit has the diff — this is the one-paragraph explanation.
-
-## How to avoid hitting this again
-Concrete rule or check. "Before editing X, always run Y." or "If you see
-symptom Z, check file W first."
-```
+### `<memory-thread-finalize trigger="precompact">` — context about to compact
+URGENT nudge. Compaction will drop conversation detail. This is the LAST CHANCE to capture what happened this session into state/current.md. **Stop what you're doing**, update state, then let compaction proceed.
 
 ## Workflow integration
 
-1. **At session start**, the plugin's prime hook injects `<palace-context>` with current state + last 5 lessons. **Read it.** Do not ignore it and ask the user "what were we working on?" — that is in the block.
-2. **Between turns**, the drift hook injects `<palace-drift>` if state/current.md changed since your last message (including edits the user made directly, or edits you made). Acknowledge material drift in your reply if it affects the current task.
-3. **Before ending a major work chunk** (after a merge, deploy, or session-defining conversation), update state/current.md. This is the single highest-leverage moment for the palace — a fresh state file means the next session picks up smoothly.
-4. **After solving a hard-won problem**, offer to write a lesson. Do not write it unprompted for trivial fixes.
+1. **At session start** — read the `<memory-thread>` block. Do not ignore it.
+2. **Between turns** — acknowledge material `<memory-thread-drift>` in your reply when it affects the current task.
+3. **On `<memory-thread-finalize>`** — update state/current.md immediately if meaningful work happened. Precompact is non-negotiable; Stop is a soft reminder.
+4. **After solving a hard-won problem** — offer to run `/remember`. Don't run it unprompted for trivial fixes.
+5. **When state is flagged stale** — verify against git + current code before trusting it.
 
 ## Quick self-check before writing
 
